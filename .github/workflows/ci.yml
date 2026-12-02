@@ -1,0 +1,36 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check JavaScript syntax
+        run: node --check game/game.js
+
+      - name: Build image
+        run: docker build --build-arg VERSION=${{ github.sha }} -t neon-mesa-racer:ci .
+
+      - name: Smoke test container
+        run: |
+          docker run -d --name racer -p 8080:8080 --read-only --tmpfs /tmp --cap-drop ALL neon-mesa-racer:ci
+          for i in $(seq 1 20); do curl -fs http://localhost:8080/healthz && break; sleep 1; done
+          curl -fs http://localhost:8080/ | grep -q "Neon Mesa"
+          curl -fs http://localhost:8080/game.js > /dev/null
+          docker logs racer
+
+      - uses: azure/setup-helm@v4
+
+      - name: Lint and render Helm chart
+        run: |
+          helm lint helm/neon-mesa-racer
+          helm template ci helm/neon-mesa-racer --set ingress.enabled=true --set autoscaling.enabled=true > /dev/null

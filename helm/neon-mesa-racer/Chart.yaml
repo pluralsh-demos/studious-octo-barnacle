@@ -1,0 +1,11 @@
+apiVersion: v2
+name: neon-mesa-racer
+description: Neon Mesa Grand Prix - a browser-based neon street racing game set in the fictional desert city of Neon Mesa.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+keywords:
+  - game
+  - racing
+  - html5
+  - nginx
