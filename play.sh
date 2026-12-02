@@ -61,4 +61,13 @@ fi
 
 echo "Neon Mesa Grand Prix -> $URL   (Ctrl+C to stop)"
 open_browser &
-exec "$PY" -m http.server "$PORT" --bind 127.0.0.1 --directory game
+# Like `python3 -m http.server`, but tells the browser not to reuse stale copies of game files.
+exec "$PY" - "$PORT" <<'PY'
+import functools, http.server, sys
+class NoCache(http.server.SimpleHTTPRequestHandler):
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
+handler = functools.partial(NoCache, directory="game")
+http.server.ThreadingHTTPServer(("127.0.0.1", int(sys.argv[1])), handler).serve_forever()
+PY

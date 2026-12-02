@@ -434,7 +434,7 @@
       g.fillStyle = '#1a0b2e'; g.fillRect(23, 46, 18, 3); g.fillRect(23, 52, 12, 3);
     } },
   ];
-  const SWAG_W = 360; // world width of a swag item on the road
+  const SWAG_W = 470; // world width of a swag item on the road
   SWAG_DEFS.forEach((d) => {
     d.icon = makeCanvas(64, 64, (g) => d.draw(g));
     // road version: the icon floating over a glowing pad so it reads at night
@@ -1098,7 +1098,7 @@
   const pileCache = { n: -1, size: 0, slots: [] };
   function pileLayout(n) {
     if (pileCache.n === n) return pileCache;
-    let size = 0.2;
+    let size = 0.17;
     let slots = [];
     for (let attempt = 0; attempt < 40; attempt++) {
       slots = [];
@@ -1117,7 +1117,7 @@
         }
         row++;
       }
-      if (row * size * 0.5 <= 0.7) break;
+      if (row * size * 0.5 <= 0.34) break;
       size *= 0.92;
     }
     Object.assign(pileCache, { n, size, slots });
@@ -1286,10 +1286,11 @@
     hudText(`POS ${ordinal(place)}/${NUM_RIVALS + 1}`, 30, 74, 24, '#ff2bd6');
 
     panel(16, 106, 190, 48);
-    hudText(`SWAG \u00d7 ${game.swag.length}`, 30, 130, 22, '#3dff9a');
-    game.swag.slice(-3).forEach((type, i, arr) => {
-      ctx.drawImage(SWAG_DEFS[type].icon, 196 - (arr.length - i) * 30, 116, 28, 28);
-    });
+    hudText(`SWAG ${game.swag.length}`, 30, 130, 22, '#3dff9a');
+    ctx.font = 'bold 22px "Trebuchet MS", "Arial Black", sans-serif';
+    const iconsX = 30 + ctx.measureText(`SWAG ${game.swag.length}`).width + 8;
+    const recent = game.swag.slice(-Math.max(0, Math.min(3, Math.floor((198 - iconsX) / 28))));
+    recent.forEach((type, i) => ctx.drawImage(SWAG_DEFS[type].icon, iconsX + i * 28, 116, 26, 26));
 
     game.popups.forEach((p, i) => {
       ctx.globalAlpha = Math.max(0, 1 - p.t / 1.4);
