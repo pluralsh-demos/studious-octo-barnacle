@@ -37,7 +37,7 @@ spec:
         repository: ghcr.io/pluralsh-demos/studious-octo-barnacle
         # Pinned image so every change is a git commit Plural can diff and roll out.
         # CI publishes sha-<7 chars> for each commit on main: bump this to ship a new build.
-        tag: sha-e310068
+        tag: sha-0017ce9
         pullPolicy: IfNotPresent
       replicaCount: 2
       ingress:
