@@ -335,6 +335,124 @@
     });
   }
 
+  // Conference swag --------------------------------------------------------------
+  // Each type: an icon drawn on a 64x64 canvas. `body: true` items get slapped onto the
+  // car's paintwork (stickers); everything else piles up on the roof.
+  const SWAG_DEFS = [
+    { id: 'tshirt', label: 'T-SHIRT', glow: '#8c5bff', draw(g) {
+      g.fillStyle = '#8c5bff';
+      g.beginPath();
+      g.moveTo(20, 10); g.lineTo(26, 13); g.quadraticCurveTo(32, 19, 38, 13); g.lineTo(44, 10);
+      g.lineTo(58, 21); g.lineTo(51, 31); g.lineTo(46, 28); g.lineTo(46, 56); g.lineTo(18, 56);
+      g.lineTo(18, 28); g.lineTo(13, 31); g.lineTo(6, 21); g.closePath(); g.fill();
+      g.strokeStyle = '#4a2a99'; g.lineWidth = 2; g.stroke();
+      g.fillStyle = '#ffe066'; g.font = 'bold 11px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('DEV', 32, 38);
+    } },
+    { id: 'socks', label: 'SOCKS', glow: '#ff2bd6', draw(g) {
+      const sock = (x, c) => {
+        g.fillStyle = c;
+        g.beginPath();
+        g.moveTo(x, 6); g.lineTo(x + 13, 6); g.lineTo(x + 13, 42);
+        g.quadraticCurveTo(x + 13, 52, x + 3, 55); g.lineTo(x - 9, 55);
+        g.quadraticCurveTo(x - 15, 55, x - 15, 49); g.quadraticCurveTo(x - 15, 43, x - 7, 41);
+        g.lineTo(x, 37); g.closePath(); g.fill();
+        g.fillStyle = '#ffffff'; g.fillRect(x, 10, 13, 4); g.fillRect(x, 18, 13, 4);
+      };
+      sock(24, '#ff2bd6'); sock(45, '#19e6ff');
+    } },
+    { id: 'plushie', label: 'PLUSHIE', glow: '#ff8a3b', draw(g) {
+      g.fillStyle = '#ff8a3b';
+      for (let i = 0; i < 5; i++) { g.beginPath(); g.ellipse(14 + i * 9, 50, 5, 10, 0, 0, Math.PI * 2); g.fill(); }
+      g.beginPath(); g.arc(32, 30, 20, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#ffffff';
+      g.beginPath(); g.arc(25, 28, 6, 0, Math.PI * 2); g.arc(39, 28, 6, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#1a0b2e';
+      g.beginPath(); g.arc(26, 29, 3, 0, Math.PI * 2); g.arc(40, 29, 3, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#ff5fa8';
+      g.beginPath(); g.arc(20, 37, 3, 0, Math.PI * 2); g.arc(44, 37, 3, 0, Math.PI * 2); g.fill();
+    } },
+    { id: 'sticker', label: 'STICKER', glow: '#19e6ff', body: true, draw(g) {
+      const hex = (r, c) => {
+        g.fillStyle = c; g.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = Math.PI / 6 + i * Math.PI / 3;
+          g.lineTo(32 + Math.cos(a) * r, 32 + Math.sin(a) * r);
+        }
+        g.closePath(); g.fill();
+      };
+      hex(29, '#ffffff'); hex(24, '#19e6ff');
+      g.fillStyle = '#1a0b2e'; g.font = 'bold 18px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('</>', 32, 33);
+    } },
+    { id: 'pen', label: 'PEN', glow: '#3b8aff', draw(g) {
+      g.save(); g.translate(32, 32); g.rotate(-Math.PI / 4);
+      g.fillStyle = '#3b8aff'; roundRect(g, -26, -6, 42, 12, 4);
+      g.fillStyle = '#d9d9e6'; g.beginPath(); g.moveTo(16, -6); g.lineTo(28, 0); g.lineTo(16, 6); g.closePath(); g.fill();
+      g.fillStyle = '#ffe066'; g.fillRect(-22, -10, 16, 4);
+      g.fillStyle = '#ffffff'; g.fillRect(-26, -2, 8, 4);
+      g.restore();
+    } },
+    { id: 'mug', label: 'MUG', glow: '#ffe066', draw(g) {
+      g.strokeStyle = '#f4f0ff'; g.lineWidth = 6;
+      g.beginPath(); g.arc(46, 36, 9, -Math.PI / 2, Math.PI / 2); g.stroke();
+      g.fillStyle = '#f4f0ff'; roundRect(g, 12, 20, 34, 36, 5);
+      g.fillStyle = '#ff2bd6'; g.font = 'bold 16px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('♥', 29, 38);
+      g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = 2;
+      [20, 29, 38].forEach((x) => { g.beginPath(); g.moveTo(x, 16); g.quadraticCurveTo(x - 4, 10, x, 4); g.stroke(); });
+    } },
+    { id: 'cap', label: 'CAP', glow: '#3dff9a', draw(g) {
+      g.fillStyle = '#1f9a5a';
+      g.beginPath(); g.ellipse(40, 44, 22, 7, -0.1, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#3dff9a';
+      g.beginPath(); g.arc(28, 42, 20, Math.PI, 0); g.closePath(); g.fill();
+      g.fillStyle = '#1a0b2e'; g.beginPath(); g.arc(28, 22, 3, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#ffffff'; g.font = 'bold 10px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('K8S', 27, 34);
+    } },
+    { id: 'tote', label: 'TOTE BAG', glow: '#ffd9a0', draw(g) {
+      g.strokeStyle = '#c9a26a'; g.lineWidth = 4;
+      g.beginPath(); g.arc(24, 22, 8, Math.PI, 0); g.stroke();
+      g.beginPath(); g.arc(40, 22, 8, Math.PI, 0); g.stroke();
+      g.fillStyle = '#f2dcb3'; g.fillRect(10, 22, 44, 36);
+      g.fillStyle = '#8c5bff'; g.font = 'bold 10px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('CONF', 32, 36); g.fillText('2026', 32, 48);
+    } },
+    { id: 'bottle', label: 'BOTTLE', glow: '#19e6ff', draw(g) {
+      g.fillStyle = '#2a2a38'; roundRect(g, 25, 4, 14, 10, 3);
+      g.fillStyle = '#19e6ff'; roundRect(g, 20, 12, 24, 48, 8);
+      g.fillStyle = 'rgba(255,255,255,0.45)'; g.fillRect(24, 18, 4, 34);
+      g.fillStyle = '#1a0b2e'; g.fillRect(20, 32, 24, 8);
+    } },
+    { id: 'lanyard', label: 'LANYARD', glow: '#ff3b3b', draw(g) {
+      g.strokeStyle = '#ff3b3b'; g.lineWidth = 5;
+      g.beginPath(); g.moveTo(14, 2); g.lineTo(32, 30); g.lineTo(50, 2); g.stroke();
+      g.fillStyle = '#c9d6ff'; g.fillRect(29, 28, 6, 6);
+      g.fillStyle = '#ffffff'; roundRect(g, 18, 32, 28, 28, 3);
+      g.fillStyle = '#ff2bd6'; g.fillRect(18, 32, 28, 8);
+      g.fillStyle = '#1a0b2e'; g.fillRect(23, 46, 18, 3); g.fillRect(23, 52, 12, 3);
+    } },
+  ];
+  const SWAG_W = 360; // world width of a swag item on the road
+  SWAG_DEFS.forEach((d) => {
+    d.icon = makeCanvas(64, 64, (g) => d.draw(g));
+    // road version: the icon floating over a glowing pad so it reads at night
+    d.road = {
+      w: SWAG_W,
+      img: makeCanvas(96, 110, (g, w, h) => {
+        const pad = g.createRadialGradient(w / 2, h - 10, 2, w / 2, h - 10, 46);
+        pad.addColorStop(0, d.glow); pad.addColorStop(1, 'rgba(0,0,0,0)');
+        g.globalAlpha = 0.75; g.fillStyle = pad;
+        g.beginPath(); g.ellipse(w / 2, h - 10, 46, 12, 0, 0, Math.PI * 2); g.fill();
+        g.globalAlpha = 1;
+        g.shadowColor = d.glow; g.shadowBlur = 16;
+        g.drawImage(d.icon, 12, 8, 72, 72);
+        g.shadowBlur = 0;
+      }),
+    };
+  });
+
   // Background layers -----------------------------------------------------------
   const HORIZON = Math.round(HEIGHT * 0.56);
 
@@ -464,6 +582,7 @@
       curve,
       sprites: [],
       cars: [],
+      swags: [],
       colors: Math.floor(n / RUMBLE_LENGTH) % 2 ? COLORS.dark : COLORS.light,
       checker: -1,
       fog: 1,
@@ -551,6 +670,27 @@
     for (let i = Math.floor(n * 0.55); i < Math.floor(n * 0.75); i += 9) {
       addSprite(i, SPRITES.cactus, (rand() < 0.5 ? -1 : 1) * randRange(1.3, 2.5));
     }
+
+    // conference swag scattered on the asphalt: single items, lines of 3, and lane-crossing diagonals
+    const addSwag = (index, offset) => {
+      segments[index % segments.length].swags.push({ type: Math.floor(rand() * SWAG_DEFS.length), offset, collected: false });
+    };
+    for (let i = startIndex + 80; i < n - 30; i += 110) {
+      const lane = randChoice([-0.62, 0, 0.62]);
+      const pattern = rand();
+      if (pattern < 0.4) {
+        for (let k = 0; k < 3; k++) addSwag(i + k * 7, lane);
+      } else if (pattern < 0.7) {
+        const dir = rand() < 0.5 ? 1 : -1;
+        for (let k = 0; k < 3; k++) addSwag(i + k * 10, dir * (k - 1) * 0.62);
+      } else {
+        addSwag(i, lane + randRange(-0.15, 0.15));
+      }
+    }
+  }
+
+  function resetSwag() {
+    segments.forEach((seg) => seg.swags.forEach((w) => { w.collected = false; }));
   }
 
   // ---------------------------------------------------------------------------
@@ -581,6 +721,8 @@
     shake: 0,
     cars: [],
     flash: 0,
+    swag: [],      // swag type indices, in the order they were grabbed
+    popups: [],    // floating "+1 SOCKS" messages
   };
 
   function resetRace() {
@@ -588,8 +730,9 @@
     Object.assign(game, {
       position: 0, playerX: 0, speed: 0, distance: 0, raceTime: 0, lapStart: 0,
       lapTimes: [], lapsDone: 0, nitro: 1, boosting: false, countdown: 3, place: NUM_RIVALS + 1,
-      finalPlace: 0, skyOffset: 0, shake: 0,
+      finalPlace: 0, skyOffset: 0, shake: 0, swag: [], popups: [],
     });
+    resetSwag();
     game.state = STATE.COUNTDOWN;
     audio.beep(440, 0.15);
   }
@@ -648,6 +791,20 @@
       g.gain.setTargetAtTime(0, this.ctx.currentTime + dur * 0.6, dur / 4);
       o.connect(g).connect(this.ctx.destination);
       o.start(); o.stop(this.ctx.currentTime + dur);
+    },
+    pickup() {
+      if (!this.ctx || this.muted) return;
+      const t = this.ctx.currentTime;
+      [988, 1319].forEach((f, i) => {
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.type = 'triangle'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t + i * 0.07);
+        g.gain.exponentialRampToValueAtTime(0.08, t + i * 0.07 + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.07 + 0.15);
+        o.connect(g).connect(this.ctx.destination);
+        o.start(t + i * 0.07); o.stop(t + i * 0.07 + 0.16);
+      });
     },
     crash() {
       if (!this.ctx || this.muted) return;
@@ -711,6 +868,26 @@
     }
   }
 
+  // Check every segment the car passed through this step (at nitro speed it can skip one).
+  function collectSwag(fromZ, toZ) {
+    let i = findSegment(fromZ).index;
+    const end = findSegment(toZ).index;
+    for (let guard = 0; guard < 4; guard++) {
+      for (const item of segments[i].swags) {
+        if (!item.collected && overlap(game.playerX, PLAYER_W, item.offset, SWAG_W / ROAD_WIDTH)) {
+          item.collected = true;
+          game.swag.push(item.type);
+          game.nitro = Math.min(1, game.nitro + 0.12);
+          game.popups.push({ text: `+1 ${SWAG_DEFS[item.type].label}`, color: SWAG_DEFS[item.type].glow, t: 0 });
+          if (game.popups.length > 4) game.popups.shift();
+          audio.pickup();
+        }
+      }
+      if (i === end) break;
+      i = (i + 1) % segments.length;
+    }
+  }
+
   function update(dt) {
     if (game.paused || game.state === STATE.TITLE) return;
 
@@ -734,6 +911,7 @@
     updateCars(dt, playerSegment);
 
     game.position = increase(game.position, dt * game.speed, trackLength);
+    if (racing) collectSwag(startPosition + PLAYER_Z, game.position + PLAYER_Z);
 
     const left = controllable && (keys.left || touch.left);
     const right = controllable && (keys.right || touch.right);
@@ -794,11 +972,14 @@
     game.skyOffset += 0.0006 * playerSegment.curve * moved / SEGMENT_LENGTH;
     game.shake = Math.max(0, game.shake - dt);
     game.flash = Math.max(0, game.flash - dt);
+    game.popups.forEach((p) => { p.t += dt; });
+    game.popups = game.popups.filter((p) => p.t < 1.4);
 
     if (racing) {
       game.raceTime += dt;
       if (lapAfter > lapBefore && lapAfter > game.lapsDone) {
         game.lapsDone = lapAfter;
+        if (lapAfter < TOTAL_LAPS) resetSwag(); // fresh swag on the table every lap
         const lapTime = game.raceTime - game.lapStart;
         game.lapTimes.push(lapTime);
         game.lapStart = game.raceTime;
@@ -906,6 +1087,74 @@
     }
   }
 
+  // Pseudo-random but stable per item, so the pile doesn't shuffle every frame.
+  const hash01 = (i, salt) => {
+    const x = Math.sin(i * 127.1 + salt * 311.7) * 43758.5453;
+    return x - Math.floor(x);
+  };
+
+  // Layout of the roof pile for n items, in units of the car's width: rows that get
+  // narrower as they go up; items shrink once the heap would get too tall.
+  const pileCache = { n: -1, size: 0, slots: [] };
+  function pileLayout(n) {
+    if (pileCache.n === n) return pileCache;
+    let size = 0.2;
+    let slots = [];
+    for (let attempt = 0; attempt < 40; attempt++) {
+      slots = [];
+      let row = 0;
+      while (slots.length < n) {
+        const rowW = Math.max(0.24, 0.74 - row * 0.07);
+        const per = Math.max(1, Math.floor(rowW / (size * 0.72)));
+        for (let k = 0; k < per && slots.length < n; k++) {
+          const i = slots.length;
+          const x = per === 1 ? 0 : (k / (per - 1) - 0.5) * (rowW - size * 0.6);
+          slots.push({
+            x: x + (hash01(i, 1) - 0.5) * size * 0.25,
+            y: row * size * 0.5 + hash01(i, 2) * size * 0.1,
+            rot: (hash01(i, 3) - 0.5) * 0.9,
+          });
+        }
+        row++;
+      }
+      if (row * size * 0.5 <= 0.7) break;
+      size *= 0.92;
+    }
+    Object.assign(pileCache, { n, size, slots });
+    return pileCache;
+  }
+
+  function drawSwagOnCar(destW, destH) {
+    const roofItems = [];
+    const bodyItems = [];
+    game.swag.forEach((type, i) => (SWAG_DEFS[type].body ? bodyItems : roofItems).push({ type, i }));
+
+    // stickers: slapped all over the rear panel and bumper
+    const sz = destW * 0.085;
+    bodyItems.forEach(({ type, i }) => {
+      const x = (hash01(i, 4) - 0.5) * destW * 0.8;
+      const y = -destH * (0.12 + hash01(i, 5) * 0.38);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate((hash01(i, 6) - 0.5) * 0.8);
+      ctx.drawImage(SWAG_DEFS[type].icon, -sz / 2, -sz / 2, sz, sz);
+      ctx.restore();
+    });
+
+    // everything else: a growing heap on the roof
+    const layout = pileLayout(roofItems.length);
+    const size = layout.size * destW;
+    const roofY = -destH * 0.8;
+    roofItems.forEach(({ type }, k) => {
+      const slot = layout.slots[k];
+      ctx.save();
+      ctx.translate(slot.x * destW, roofY - slot.y * destW);
+      ctx.rotate(slot.rot);
+      ctx.drawImage(SWAG_DEFS[type].icon, -size / 2, -size * 0.75, size, size);
+      ctx.restore();
+    });
+  }
+
   function drawPlayer(playerSegment, playerPercent) {
     const scale = CAMERA_DEPTH / PLAYER_Z;
     const camY = interpolate(playerSegment.p1.camera.y, playerSegment.p2.camera.y, playerPercent);
@@ -929,6 +1178,7 @@
       ctx.shadowBlur = 0;
     }
     ctx.drawImage(SPRITES.player.img, -destW / 2, -destH, destW, destH);
+    if (game.swag.length) drawSwagOnCar(destW, destH);
     ctx.restore();
   }
 
@@ -938,6 +1188,7 @@
     const playerSegment = findSegment(game.position + PLAYER_Z);
     const playerPercent = percentRemaining(game.position + PLAYER_Z, SEGMENT_LENGTH);
     const playerY = interpolate(playerSegment.p1.world.y, playerSegment.p2.world.y, playerPercent);
+    const now = performance.now() / 1000;
 
     ctx.save();
     if (game.shake > 0) ctx.translate((Math.random() - 0.5) * 14 * game.shake, (Math.random() - 0.5) * 14 * game.shake);
@@ -976,6 +1227,16 @@
         const cx = interpolate(seg.p1.screen.x, seg.p2.screen.x, pct) + scale * car.offset * ROAD_WIDTH * WIDTH / 2;
         const cy = interpolate(seg.p1.screen.y, seg.p2.screen.y, pct);
         if (seg.p1.camera.z > CAMERA_DEPTH) drawSprite(car.sprite, scale, cx, cy, -0.5, -1, seg.clip);
+      }
+
+      if (seg.swags.length && seg.p1.camera.z > CAMERA_DEPTH) {
+        const scale = seg.p1.screen.scale;
+        for (const item of seg.swags) {
+          if (item.collected) continue;
+          const sx = seg.p1.screen.x + scale * item.offset * ROAD_WIDTH * WIDTH / 2;
+          const bob = Math.sin(now * 4 + seg.index) * 0.06;
+          drawSprite(SWAG_DEFS[item.type].road, scale, sx, seg.p1.screen.y, -0.5, -1.04 + bob, seg.clip);
+        }
       }
 
       for (const sprite of seg.sprites) {
@@ -1024,6 +1285,18 @@
     hudText(`LAP ${lap}/${TOTAL_LAPS}`, 30, 38, 24, '#ffe066');
     hudText(`POS ${ordinal(place)}/${NUM_RIVALS + 1}`, 30, 74, 24, '#ff2bd6');
 
+    panel(16, 106, 190, 48);
+    hudText(`SWAG \u00d7 ${game.swag.length}`, 30, 130, 22, '#3dff9a');
+    game.swag.slice(-3).forEach((type, i, arr) => {
+      ctx.drawImage(SWAG_DEFS[type].icon, 196 - (arr.length - i) * 30, 116, 28, 28);
+    });
+
+    game.popups.forEach((p, i) => {
+      ctx.globalAlpha = Math.max(0, 1 - p.t / 1.4);
+      hudText(p.text, WIDTH / 2, HEIGHT * 0.52 - p.t * 60 - i * 8, 26, p.color, 'center', 14);
+      ctx.globalAlpha = 1;
+    });
+
     panel(WIDTH / 2 - 130, 14, 260, 84);
     hudText(formatTime(game.raceTime), WIDTH / 2, 40, 30, '#ffffff', 'center');
     hudText(`LAP ${formatTime(game.raceTime - game.lapStart)}  BEST ${formatTime(game.bestLap)}`, WIDTH / 2, 76, 14, '#19e6ff', 'center', 6);
@@ -1070,14 +1343,15 @@
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
     hudText('NEON MESA', WIDTH / 2, 150, 96, '#ff2bd6', 'center', 36);
     hudText('GRAND PRIX', WIDTH / 2, 235, 64, '#19e6ff', 'center', 28);
-    hudText('3 laps of the Glitter Strip. 8 cars. One jackpot.', WIDTH / 2, 305, 22, '#ffe066', 'center', 8);
+    hudText('3 laps of the Glitter Strip. 8 cars. One jackpot.', WIDTH / 2, 300, 22, '#ffe066', 'center', 8);
+    hudText('Grab the conference swag on the road. It all piles onto your car!', WIDTH / 2, 332, 18, '#3dff9a', 'center', 6);
     const lines = [
       'Arrow keys / WASD: drive and steer',
       'SPACE / SHIFT: nitro    P: pause    M: mute',
       'Touch: hold left / right side to steer, hold anywhere for gas',
     ];
-    lines.forEach((l, i) => hudText(l, WIDTH / 2, 370 + i * 30, 18, '#ffffff', 'center', 0));
-    if (isFinite(game.bestLap)) hudText(`Best lap: ${formatTime(game.bestLap)}`, WIDTH / 2, 470, 18, '#3dff9a', 'center', 6);
+    lines.forEach((l, i) => hudText(l, WIDTH / 2, 380 + i * 28, 18, '#ffffff', 'center', 0));
+    if (isFinite(game.bestLap)) hudText(`Best lap: ${formatTime(game.bestLap)}`, WIDTH / 2, 480, 18, '#3dff9a', 'center', 6);
     if (Math.floor(performance.now() / 500) % 2 === 0) {
       hudText('PRESS ENTER OR TAP TO START', WIDTH / 2, 540, 30, '#ffe066', 'center', 18);
     }
@@ -1085,10 +1359,10 @@
 
   function renderResults() {
     ctx.fillStyle = 'rgba(10,4,24,0.7)';
-    ctx.fillRect(WIDTH / 2 - 260, 140, 520, 340);
+    ctx.fillRect(WIDTH / 2 - 300, 130, 600, 400);
     ctx.strokeStyle = '#ff2bd6';
     ctx.lineWidth = 3;
-    ctx.strokeRect(WIDTH / 2 - 260, 140, 520, 340);
+    ctx.strokeRect(WIDTH / 2 - 300, 130, 600, 400);
     const msg = game.finalPlace === 1 ? 'JACKPOT! YOU WIN!' : game.finalPlace <= 3 ? 'ON THE PODIUM!' : 'BETTER LUCK NEXT TIME';
     hudText(msg, WIDTH / 2, 190, 38, game.finalPlace === 1 ? '#ffe066' : '#ff2bd6', 'center', 20);
     hudText(`Finished ${ordinal(game.finalPlace)} of ${NUM_RIVALS + 1}`, WIDTH / 2, 245, 28, '#ffffff', 'center', 6);
@@ -1096,7 +1370,17 @@
       hudText(`Lap ${i + 1}: ${formatTime(t)}`, WIDTH / 2, 295 + i * 30, 22, '#19e6ff', 'center', 4);
     });
     hudText(`Total: ${formatTime(game.lapTimes.reduce((a, b) => a + b, 0))}`, WIDTH / 2, 395, 24, '#3dff9a', 'center', 6);
-    hudText('Press ENTER or tap to race again', WIDTH / 2, 445, 20, '#ffe066', 'center', 8);
+
+    const counts = SWAG_DEFS.map((d, type) => ({ d, n: game.swag.filter((t) => t === type).length })).filter((c) => c.n > 0);
+    hudText(`Swag haul: ${game.swag.length} item${game.swag.length === 1 ? '' : 's'}`, WIDTH / 2, 435, 22, '#ff2bd6', 'center', 8);
+    const slotW = 54;
+    let x = WIDTH / 2 - (counts.length * slotW) / 2 + slotW / 2;
+    counts.forEach(({ d, n }) => {
+      ctx.drawImage(d.icon, x - 16, 452, 32, 32);
+      hudText(`\u00d7${n}`, x, 494, 14, '#ffffff', 'center', 0);
+      x += slotW;
+    });
+    hudText('Press ENTER or tap to race again', WIDTH / 2, 516, 18, '#ffe066', 'center', 8);
   }
 
   // ---------------------------------------------------------------------------
@@ -1166,5 +1450,5 @@
   requestAnimationFrame(frame);
 
   // exposed for debugging / automated smoke tests
-  window.__neonMesa = { game, update, render, keys, resetRace, get trackLength() { return trackLength; } };
+  window.__neonMesa = { game, update, render, keys, resetRace, get trackLength() { return trackLength; }, get segments() { return segments; }, SWAG_DEFS };
 })();

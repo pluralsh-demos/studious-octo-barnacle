@@ -4,6 +4,11 @@ A pseudo-3D night-time street racer set in **Neon Mesa**, a fictional desert gam
 Race 3 laps of **the Glitter Strip** against 7 rivals, past neon casino signs (Golden Cactus,
 Lucky Lizard, Cosmic Coin...), hotel towers, palm-lined boulevards and the desert edge of town.
 
+The road is also littered with **conference swag**: t-shirts, socks, plushies, stickers, pens, mugs,
+caps, tote bags, water bottles and lanyards. Every item you hit is shown on your car: stickers get
+slapped onto the paintwork and everything else piles up on the roof, so by lap 3 you're driving a
+swag mountain. Each grab also tops up your nitro, and the swag is restocked every lap.
+
 The game is plain HTML5 canvas and JavaScript with no build step and no external assets: every
 car, sign and skyline is drawn in code at startup. It's served by an unprivileged nginx container
 and deployed with a Helm chart.
@@ -19,7 +24,7 @@ and deployed with a Helm chart.
 | Pause / Mute | `P` / `M` | - |
 | Start / restart | `Enter` | tap |
 
-Tips: staying on the asphalt matters (off-road kills your speed, and signs and palms stop you
+Tips: lines and diagonals of swag reward weaving across lanes; staying on the asphalt matters (off-road kills your speed, and signs and palms stop you
 dead), corners push you outward, and the nitro meter refills slowly, so save it for straights.
 
 ## Project layout
