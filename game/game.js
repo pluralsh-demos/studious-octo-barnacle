@@ -44,6 +44,9 @@
   const PLAYER_W = CAR_W / ROAD_WIDTH;
   const TOTAL_LAPS = 3;
   const NUM_RIVALS = 7;
+  // Warm-up: for the first 5% of the race distance the game is forgiving: rivals are ghosts
+  // you drive through, roadside objects don't stop you, corners pull less and swag is easier to grab.
+  const EASY_START_FRACTION = 0.05;
   const MPH_AT_MAX = 186;
 
   const COLORS = {
@@ -259,7 +262,7 @@
       }
       neonText(g, line1, w / 2, 96, 56, color, 26);
       neonText(g, line2, w / 2, 160, 56, accent, 26);
-      neonText(g, 'CASINO • HOTEL', w / 2, 214, 26, '#ffffff', 12);
+      neonText(g, 'CASINO \u2022 HOTEL', w / 2, 214, 26, '#ffffff', 12);
       g.fillStyle = '#1a1026';
       g.fillRect(140, 280, w - 280, 60);
       neonText(g, 'LOOSE SLOTS', w / 2, 310, 26, '#ffe066', 14);
@@ -302,7 +305,7 @@
       g.stroke(); g.shadowBlur = 0;
       neonText(g, 'WELCOME TO', w / 2 - 20, 80, 30, '#ffe066', 14);
       neonText(g, 'NEON MESA', w / 2 - 20, 140, 64, '#ff2bd6', 28);
-      neonText(g, '★ CITY OF LIGHTS ★', w / 2 - 20, 205, 24, '#19e6ff', 14);
+      neonText(g, '\u2605 CITY OF LIGHTS \u2605', w / 2 - 20, 205, 24, '#19e6ff', 14);
     });
   }
 
@@ -398,7 +401,7 @@
       g.beginPath(); g.arc(46, 36, 9, -Math.PI / 2, Math.PI / 2); g.stroke();
       g.fillStyle = '#f4f0ff'; roundRect(g, 12, 20, 34, 36, 5);
       g.fillStyle = '#ff2bd6'; g.font = 'bold 16px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText('♥', 29, 38);
+      g.fillText('\u2665', 29, 38);
       g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = 2;
       [20, 29, 38].forEach((x) => { g.beginPath(); g.moveTo(x, 16); g.quadraticCurveTo(x - 4, 10, x, 4); g.stroke(); });
     } },
@@ -552,9 +555,9 @@
       makeTower('HELIX', '#ffe066', 4),
     ].map((img) => ({ img, w: 2800, hit: 2400 })),
     billboards: [
-      makeBillboard(['TONIGHT ONLY', 'THE AMAZING ZORBINI', 'MAGIC • MYSTERY • PIGEONS'], '#ff2bd6'),
+      makeBillboard(['TONIGHT ONLY', 'THE AMAZING ZORBINI', 'MAGIC \u2022 MYSTERY \u2022 PIGEONS'], '#ff2bd6'),
       makeBillboard(['DOUBLE DOWN', 'DINER', 'ALL-YOU-CAN-EAT 24/7'], '#19e6ff'),
-      makeBillboard(['NEON MESA', 'GRAND PRIX', '3 LAPS • NO LIMITS'], '#ffe066'),
+      makeBillboard(['NEON MESA', 'GRAND PRIX', '3 LAPS \u2022 NO LIMITS'], '#ffe066'),
     ].map((img) => ({ img, w: 2600, hit: 1600 })),
   };
 
@@ -874,7 +877,7 @@
     const end = findSegment(toZ).index;
     for (let guard = 0; guard < 4; guard++) {
       for (const item of segments[i].swags) {
-        if (!item.collected && overlap(game.playerX, PLAYER_W, item.offset, SWAG_W / ROAD_WIDTH)) {
+        if (!item.collected && overlap(game.playerX, PLAYER_W, item.offset, (SWAG_W / ROAD_WIDTH) * (inWarmup() ? 1.8 : 1))) {
           item.collected = true;
           game.swag.push(item.type);
           game.nitro = Math.min(1, game.nitro + 0.12);
@@ -920,7 +923,8 @@
 
     if (left) game.playerX -= dx;
     else if (right) game.playerX += dx;
-    game.playerX -= dx * speedPct * playerSegment.curve * CENTRIFUGAL;
+    const easy = inWarmup();
+    game.playerX -= dx * speedPct * playerSegment.curve * CENTRIFUGAL * (easy ? 0.4 : 1);
 
     game.boosting = controllable && keys.nitro && game.nitro > 0 && game.speed > MAX_SPEED * 0.3;
     if (game.boosting) game.nitro = Math.max(0, game.nitro - dt * 0.33);
@@ -934,8 +938,8 @@
 
     // off-road: slow down and hit things
     if (game.playerX < -1 || game.playerX > 1) {
-      if (game.speed > OFFROAD_LIMIT) game.speed = accelerate(game.speed, OFFROAD_DECEL, dt);
-      for (const sprite of playerSegment.sprites) {
+      if (game.speed > OFFROAD_LIMIT) game.speed = accelerate(game.speed, OFFROAD_DECEL * (easy ? 0.35 : 1), dt);
+      for (const sprite of (easy ? [] : playerSegment.sprites)) {
         const spriteW = (sprite.source.hit || sprite.source.w * 0.5) / ROAD_WIDTH;
         const spriteCenter = sprite.offset + (sprite.source.w / ROAD_WIDTH / 2) * (sprite.offset > 0 ? 1 : -1);
         if (overlap(game.playerX, PLAYER_W, spriteCenter, spriteW)) {
@@ -947,8 +951,8 @@
       }
     }
 
-    // bump into rival cars
-    for (const car of playerSegment.cars) {
+    // bump into rival cars (they're ghosts during the warm-up)
+    for (const car of (easy ? [] : playerSegment.cars)) {
       if (game.speed > car.speed && overlap(game.playerX, PLAYER_W, car.offset, CAR_W / ROAD_WIDTH, 0.8)) {
         game.speed = car.speed * (car.speed / game.speed);
         game.position = increase(car.z, -PLAYER_Z, trackLength);
@@ -1001,6 +1005,13 @@
     }
 
   }
+
+  // How far through the warm-up we are: 0 at the start line, 1 once it's over.
+  function warmupProgress() {
+    if (game.state !== STATE.RACING && game.state !== STATE.COUNTDOWN) return 1;
+    return limit(game.distance / (EASY_START_FRACTION * TOTAL_LAPS * trackLength), 0, 1);
+  }
+  const inWarmup = () => warmupProgress() < 1;
 
   function computePlace() {
     let ahead = 0;
@@ -1189,6 +1200,7 @@
     const playerPercent = percentRemaining(game.position + PLAYER_Z, SEGMENT_LENGTH);
     const playerY = interpolate(playerSegment.p1.world.y, playerSegment.p2.world.y, playerPercent);
     const now = performance.now() / 1000;
+    const ghostCars = inWarmup();
 
     ctx.save();
     if (game.shake > 0) ctx.translate((Math.random() - 0.5) * 14 * game.shake, (Math.random() - 0.5) * 14 * game.shake);
@@ -1226,7 +1238,11 @@
         const scale = interpolate(seg.p1.screen.scale, seg.p2.screen.scale, pct);
         const cx = interpolate(seg.p1.screen.x, seg.p2.screen.x, pct) + scale * car.offset * ROAD_WIDTH * WIDTH / 2;
         const cy = interpolate(seg.p1.screen.y, seg.p2.screen.y, pct);
-        if (seg.p1.camera.z > CAMERA_DEPTH) drawSprite(car.sprite, scale, cx, cy, -0.5, -1, seg.clip);
+        if (seg.p1.camera.z > CAMERA_DEPTH) {
+          if (ghostCars) ctx.globalAlpha = 0.5;
+          drawSprite(car.sprite, scale, cx, cy, -0.5, -1, seg.clip);
+          ctx.globalAlpha = 1;
+        }
       }
 
       if (seg.swags.length && seg.p1.camera.z > CAMERA_DEPTH) {
@@ -1313,6 +1329,16 @@
     ctx.fillRect(WIDTH - 200, 78, 168 * game.nitro, 10);
     ctx.shadowBlur = 0;
     hudText('N2O', WIDTH - 28, 83, 11, '#ffffff', 'right', 4);
+
+    if (inWarmup()) {
+      const left = 1 - warmupProgress();
+      panel(WIDTH / 2 - 150, 106, 300, 46);
+      hudText('WARM-UP \u2022 NO CRASHES', WIDTH / 2, 122, 15, '#3dff9a', 'center', 8);
+      ctx.fillStyle = 'rgba(255,255,255,0.15)';
+      ctx.fillRect(WIDTH / 2 - 120, 136, 240, 7);
+      ctx.fillStyle = '#3dff9a';
+      ctx.fillRect(WIDTH / 2 - 120, 136, 240 * left, 7);
+    }
 
     if (game.state === STATE.COUNTDOWN) {
       const n = Math.ceil(game.countdown);
