@@ -3,7 +3,12 @@ Neon Mesa Grand Prix is on the starting grid!
 {{- if .Values.ingress.enabled }}
 Open the game at:
 {{- range $host := .Values.ingress.hosts }}
+{{- if $host.host }}
   http{{ if $.Values.ingress.tls }}s{{ end }}://{{ $host.host }}{{ (index $host.paths 0).path }}
+{{- else }}
+  any hostname via Traefik. Find its load balancer address with:
+  kubectl get svc -A -l app.kubernetes.io/name=traefik -o jsonpath='{.items[0].status.loadBalancer.ingress[0].hostname}'
+{{- end }}
 {{- end }}
 {{- else if eq .Values.service.type "NodePort" }}
   export NODE_PORT=$(kubectl get --namespace {{ .Release.Namespace }} -o jsonpath="{.spec.ports[0].nodePort}" services {{ include "neon-mesa-racer.fullname" . }})

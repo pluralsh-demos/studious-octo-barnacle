@@ -3,7 +3,8 @@
 replicaCount: 2
 
 image:
-  repository: neon-mesa-racer
+  # Multi-arch (amd64 + arm64) image published by CI on every push to main / v* tag.
+  repository: ghcr.io/pluralsh-demos/studious-octo-barnacle
   # Defaults to the chart appVersion when empty.
   tag: ""
   pullPolicy: IfNotPresent
@@ -42,12 +43,19 @@ service:
   type: ClusterIP
   port: 80
 
+# Ingress, served by Traefik (https://doc.traefik.io/traefik/routing/providers/kubernetes-ingress/).
 ingress:
   enabled: false
-  className: ""
-  annotations: {}
+  className: traefik
+  annotations:
+    # Traefik entrypoint(s) to attach to: "web" (80) and/or "websecure" (443).
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+    # With TLS, use instead:
+    # traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    # traefik.ingress.kubernetes.io/router.tls: "true"
     # cert-manager.io/cluster-issuer: letsencrypt
   hosts:
+    # Leave host empty ("") to match any hostname, e.g. the raw AWS load balancer DNS name.
     - host: racer.neon-mesa.local
       paths:
         - path: /
@@ -56,6 +64,9 @@ ingress:
   #  - secretName: neon-mesa-racer-tls
   #    hosts:
   #      - racer.neon-mesa.local
+  # Add a Traefik Middleware + plain-HTTP Ingress that redirects http:// to https://.
+  # Needs Traefik's CRDs (installed by the Traefik chart) and is meant for use with tls.
+  httpsRedirect: false
 
 resources:
   requests:
@@ -87,6 +98,15 @@ autoscaling:
 podDisruptionBudget:
   enabled: true
   minAvailable: 1
+
+# Spread replicas across availability zones (EKS) and nodes, best effort.
+topologySpreadConstraints:
+  - maxSkew: 1
+    topologyKey: topology.kubernetes.io/zone
+    whenUnsatisfiable: ScheduleAnyway
+  - maxSkew: 1
+    topologyKey: kubernetes.io/hostname
+    whenUnsatisfiable: ScheduleAnyway
 
 nodeSelector: {}
 tolerations: []

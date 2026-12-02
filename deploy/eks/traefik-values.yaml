@@ -1,0 +1,38 @@
+# Traefik ingress controller for EKS (official chart: https://traefik.github.io/charts, checked with chart 43.x / Traefik v3.8).
+#   helm repo add traefik https://traefik.github.io/charts && helm repo update
+#   helm upgrade --install traefik traefik/traefik -n traefik --create-namespace -f deploy/eks/traefik-values.yaml
+#
+# Skip this file if your cluster already runs Traefik with an IngressClass named "traefik".
+
+deployment:
+  replicas: 2
+
+ingressClass:
+  enabled: true
+  name: traefik          # matches ingress.className in the game's chart
+  isDefaultClass: false
+
+providers:
+  kubernetesIngress:
+    # write the load balancer address into each Ingress status (kubectl get ingress shows it)
+    publishedService:
+      enabled: true
+
+service:
+  spec:
+    type: LoadBalancer
+  annotations:
+    # Internet-facing AWS Network Load Balancer.
+    # With the AWS Load Balancer Controller installed (recommended), this provisions the NLB:
+    service.beta.kubernetes.io/aws-load-balancer-type: external
+    service.beta.kubernetes.io/aws-load-balancer-nlb-target-type: ip
+    service.beta.kubernetes.io/aws-load-balancer-scheme: internet-facing
+    # Without the controller, replace the three lines above with the built-in provisioner:
+    # service.beta.kubernetes.io/aws-load-balancer-type: nlb
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 256Mi

@@ -1,0 +1,39 @@
+# Neon Mesa Grand Prix on EKS at https://racegamemm.lab.pocs.plural.sh
+# Traefik ingress + cert-manager (Let's Encrypt) TLS.
+#
+#   helm upgrade --install neon-mesa-racer helm/neon-mesa-racer -n neon-mesa --create-namespace -f deploy/eks/app-values.yaml
+#
+# Prerequisites in the cluster:
+#   - Traefik with IngressClass "traefik"             (deploy/eks/traefik-values.yaml)
+#   - cert-manager and a ClusterIssuer named below    (deploy/eks/cluster-issuer.yaml if you don't have one)
+#   - DNS: racegamemm.lab.pocs.plural.sh -> Traefik's load balancer (external-dns does this automatically
+#     from the Ingress if it runs in the cluster; otherwise create a CNAME by hand)
+
+image:
+  repository: ghcr.io/pluralsh-demos/studious-octo-barnacle
+  # "main" follows the latest commit on main. For a pinned deploy use a "sha-<7 chars>" tag
+  # or a release tag (push git tag v0.1.0 -> image tag 0.1.0) and set pullPolicy: IfNotPresent.
+  tag: main
+  pullPolicy: Always
+
+replicaCount: 2
+
+ingress:
+  enabled: true
+  className: traefik
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+    # Must match an existing ClusterIssuer: kubectl get clusterissuer
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+  hosts:
+    - host: racegamemm.lab.pocs.plural.sh
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: neon-mesa-racer-tls
+      hosts:
+        - racegamemm.lab.pocs.plural.sh
+  # Also answer plain http:// and redirect it to https:// (adds a Traefik Middleware).
+  httpsRedirect: true
