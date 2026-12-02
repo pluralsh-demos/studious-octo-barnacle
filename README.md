@@ -36,6 +36,7 @@ Dockerfile                   nginx-unprivileged image
 docker-compose.yml           local container run
 helm/neon-mesa-racer/        Helm chart (Deployment, Service, Ingress, HPA, PDB, SA, test)
 deploy/eks/                  EKS: game values (host, Traefik, TLS), Traefik values, ClusterIssuer
+plural/                      Plural CD resources for the ekslab cluster
 .github/workflows/ci.yml     build, smoke test, helm lint
 Makefile                     shortcuts for all of the above
 ```
@@ -116,6 +117,13 @@ shows why; the usual causes are DNS not pointing at the load balancer yet or a w
 If pods show `ImagePullBackOff` with 401/403, the GHCR package is private: make it public under the
 repo's **Packages** → package settings → *Change visibility*, or create a pull secret and set
 `imagePullSecrets`.
+
+### Plural CD (`ekslab` cluster)
+
+[plural/](plural/) holds Plural deployment-operator resources that deploy the same setup to the
+`ekslab` cluster through Plural Console: a `GitRepository` for this repo and a `ServiceDeployment` of
+the Helm chart, plus optional services for Traefik and the ClusterIssuer. See
+[plural/README.md](plural/README.md).
 
 ### Generic ingress
 

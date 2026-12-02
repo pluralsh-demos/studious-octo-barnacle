@@ -1,0 +1,46 @@
+# OPTIONAL - only if ekslab does not already run Traefik with an IngressClass named "traefik".
+# Check on ekslab first:  kubectl get ingressclass
+#
+# Installs the official Traefik chart behind an internet-facing AWS NLB (same settings as
+# deploy/eks/traefik-values.yaml). Assumes the AWS Load Balancer Controller runs on ekslab;
+# without it, use the built-in provisioner annotation noted below.
+apiVersion: deployments.plural.sh/v1alpha1
+kind: ServiceDeployment
+metadata:
+  name: traefik-ekslab
+  namespace: infra
+spec:
+  name: traefik
+  namespace: traefik
+  cluster: ekslab
+  helm:
+    url: https://traefik.github.io/charts
+    chart: traefik
+    version: "43.0.0"
+    release: traefik
+    values:
+      deployment:
+        replicas: 2
+      ingressClass:
+        enabled: true
+        name: traefik
+        isDefaultClass: false
+      providers:
+        kubernetesIngress:
+          publishedService:
+            enabled: true
+      service:
+        spec:
+          type: LoadBalancer
+        annotations:
+          service.beta.kubernetes.io/aws-load-balancer-type: external
+          service.beta.kubernetes.io/aws-load-balancer-nlb-target-type: ip
+          service.beta.kubernetes.io/aws-load-balancer-scheme: internet-facing
+          # Without the AWS Load Balancer Controller, replace the three lines above with:
+          # service.beta.kubernetes.io/aws-load-balancer-type: nlb
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          memory: 256Mi

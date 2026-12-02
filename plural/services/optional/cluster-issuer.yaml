@@ -1,0 +1,21 @@
+# OPTIONAL - only if ekslab has cert-manager but no Let's Encrypt ClusterIssuer yet.
+# Check on ekslab first:  kubectl get clusterissuer
+# (If one exists under another name, set cert-manager.io/cluster-issuer in neon-mesa-racer.yaml instead.)
+#
+# Syncs the plain manifest in deploy/eks/cluster-issuer/ (ClusterIssuer "letsencrypt-prod",
+# HTTP-01 challenges solved through Traefik). Requires the GitRepository from neon-mesa-racer.yaml.
+apiVersion: deployments.plural.sh/v1alpha1
+kind: ServiceDeployment
+metadata:
+  name: neon-mesa-cluster-issuer
+  namespace: infra
+spec:
+  name: neon-mesa-cluster-issuer
+  namespace: cert-manager
+  cluster: ekslab
+  repositoryRef:
+    kind: GitRepository
+    name: studious-octo-barnacle
+  git:
+    ref: main
+    folder: deploy/eks/cluster-issuer

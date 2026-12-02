@@ -5,7 +5,7 @@
 #
 # Prerequisites in the cluster:
 #   - Traefik with IngressClass "traefik"             (deploy/eks/traefik-values.yaml)
-#   - cert-manager and a ClusterIssuer named below    (deploy/eks/cluster-issuer.yaml if you don't have one)
+#   - cert-manager and a ClusterIssuer named below    (deploy/eks/cluster-issuer/cluster-issuer.yaml if you don't have one)
 #   - DNS: racegamemm.lab.pocs.plural.sh -> Traefik's load balancer (external-dns does this automatically
 #     from the Ingress if it runs in the cluster; otherwise create a CNAME by hand)
 

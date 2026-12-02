@@ -52,7 +52,7 @@ traefik-install: ## Install Traefik ingress controller on EKS
 		-f deploy/eks/traefik-values.yaml
 
 cluster-issuer: ## Create the letsencrypt-prod ClusterIssuer (only if the cluster has none)
-	kubectl apply -f deploy/eks/cluster-issuer.yaml
+	kubectl apply -f deploy/eks/cluster-issuer/cluster-issuer.yaml
 
 deploy-eks: ## Install/upgrade the game on EKS (https://racegamemm.lab.pocs.plural.sh)
 	helm upgrade --install $(RELEASE) $(CHART) --namespace $(NAMESPACE) --create-namespace \

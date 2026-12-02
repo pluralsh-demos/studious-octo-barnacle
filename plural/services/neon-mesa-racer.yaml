@@ -1,0 +1,61 @@
+# Plural CD: deploy Neon Mesa Grand Prix to the "ekslab" cluster at https://racegamemm.lab.pocs.plural.sh
+#
+# Apply to the Plural management cluster (where the deployment operator runs), e.g. by committing
+# this folder into your Plural infra repo's bootstrap/ folder, or: kubectl apply -f plural/services/
+#
+# The chart is read straight from this repo's helm/neon-mesa-racer folder (the Plural agent
+# auto-detects it as a Helm chart); the values below are the EKS settings from deploy/eks/app-values.yaml.
+
+# Public repo: no credentials needed. GitRepository is cluster-scoped, so it has no namespace.
+apiVersion: deployments.plural.sh/v1alpha1
+kind: GitRepository
+metadata:
+  name: studious-octo-barnacle
+spec:
+  url: https://github.com/pluralsh-demos/studious-octo-barnacle.git
+---
+apiVersion: deployments.plural.sh/v1alpha1
+kind: ServiceDeployment
+metadata:
+  name: neon-mesa-racer
+  namespace: infra
+spec:
+  name: neon-mesa-racer
+  namespace: neon-mesa            # target namespace on ekslab (created automatically)
+  cluster: ekslab                 # handle of the target cluster in Plural Console
+  repositoryRef:
+    kind: GitRepository
+    name: studious-octo-barnacle
+  git:
+    ref: main
+    folder: helm/neon-mesa-racer
+  helm:
+    release: neon-mesa-racer
+    ignoreHooks: true             # skip the `helm test` pod; Plural syncs the rendered manifests itself
+    values:
+      image:
+        repository: ghcr.io/pluralsh-demos/studious-octo-barnacle
+        # Pinned image so every change is a git commit Plural can diff and roll out.
+        # CI publishes sha-<7 chars> for each commit on main: bump this to ship a new build.
+        tag: sha-e310068
+        pullPolicy: IfNotPresent
+      replicaCount: 2
+      ingress:
+        enabled: true
+        className: traefik
+        annotations:
+          traefik.ingress.kubernetes.io/router.entrypoints: websecure
+          traefik.ingress.kubernetes.io/router.tls: "true"
+          # Must match a ClusterIssuer on ekslab (kubectl get clusterissuer)
+          cert-manager.io/cluster-issuer: letsencrypt-prod
+        hosts:
+          - host: racegamemm.lab.pocs.plural.sh
+            paths:
+              - path: /
+                pathType: Prefix
+        tls:
+          - secretName: neon-mesa-racer-tls
+            hosts:
+              - racegamemm.lab.pocs.plural.sh
+        # http:// -> https:// redirect via a Traefik Middleware (needs Traefik's CRDs on ekslab)
+        httpsRedirect: true
